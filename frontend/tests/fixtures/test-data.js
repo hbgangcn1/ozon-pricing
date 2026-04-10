@@ -1,6 +1,6 @@
 export const TEST_ADMIN = {
   username: 'admin',
-  password: '***REMOVED-PG-PWD***',
+  password: 'test-admin-password',
 };
 
 export const TEST_USER = {
