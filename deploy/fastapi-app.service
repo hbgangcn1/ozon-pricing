@@ -1,3 +1,7 @@
+# 使用前请替换部署目录与运行用户（原作者实例：/srv/your-app，用户 ozon）：
+#   sed -i 's#/srv/your-app#/srv/your-app#g; s/^User=appuser/User=www-data/; s/^Group=appuser/Group=www-data/' fastapi-app.service
+# 数据库 unit 里写的是 postgresql@12-main.service，你的 PG 版本/实例名不同请一并改。
+
 [Unit]
 Description=CBPrice FastAPI Application (example.com)
 After=network.target postgresql@12-main.service
@@ -5,8 +9,8 @@ Requires=postgresql@12-main.service
 
 [Service]
 Type=exec
-User=SSH_USER
-Group=SSH_USER
+User=appuser
+Group=appuser
 WorkingDirectory=/srv/your-app
 EnvironmentFile=/srv/your-app/.env
 Environment=PRODUCTION_MODE=true
