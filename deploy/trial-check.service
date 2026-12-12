@@ -1,5 +1,5 @@
 # 使用前请替换部署目录与运行用户（同 fastapi-app.service）：
-#   sed -i 's#/srv/your-app#/srv/your-app#g; s/^User=appuser/User=www-data/; s/^Group=appuser/Group=www-data/' trial-check.service
+#   使用前请把 /srv/your-app 和 appuser 改成你的部署目录与运行用户。
 
 [Unit]
 Description=CBPrice trial expiry + overflow window scheduler (one-shot)

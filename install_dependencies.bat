@@ -25,8 +25,8 @@ pip install -r requirements_test.txt
 echo.
 echo ✅ 依赖安装完成！
 echo.
-echo 启动应用请运行: start_app.bat
-echo 或使用PowerShell: .\start_app.ps1
+echo 启动应用请运行: start_dev.bat
+echo 或使用PowerShell: .\start_dev.ps1
 echo.
 
 pause

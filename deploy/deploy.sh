@@ -50,8 +50,7 @@ log "===== 第1步: 预检 ====="
 # 部署前环境变量强校验：fail-fast，避免缺失密钥/错误 DB URL 进入迁移或启动阶段。
 python3 scripts/validate_env.py || exit 1
 
-# 检查是否为 ozon 用户
-[ "$(whoami)" = "ozon" ] || error "请以 ozon 用户运行此脚本"
+APP_USER="${APP_USER:-$(whoami)}"
 
 # 检查 .env 必需变量
 source "$PROJECT_DIR/.env" 2>/dev/null || true
@@ -115,7 +114,7 @@ else
     error "frontend/dist/index.html missing; build frontend and upload dist before deploy"
 fi
 
-# 修复 scp 上传后可能继承自 Windows 的 700 目录权限,确保 nginx (www-data) 可读
+# 修复 scp 上传后可能继承自 Windows 的 700 目录权限，确保 nginx 可读
 # 历史教训: scp -r 从 Windows 上传后 dist/assets/ 经常变成 drwx------,导致 nginx 404 全站白屏
 log "修复前端静态资源权限 (dir 755 / file 644) ..."
 find "$PROJECT_DIR/frontend/dist" -type d -exec chmod 755 {} \;
@@ -125,26 +124,18 @@ log "前端静态资源权限就绪 ✓"
 # ===== 6. 创建日志目录 =====
 log "===== 第6步: 创建日志目录 ====="
 sudo mkdir -p "$LOG_DIR"
-sudo chown ozon:ozon "$LOG_DIR"
+sudo chown "$APP_USER:$APP_USER" "$LOG_DIR"
 log "日志目录 $LOG_DIR 就绪"
 
 # ===== 7. 停止旧服务 =====
 log "===== 第7步: 停止旧服务 ====="
 
-# 停止旧的 Streamlit + pricing-api
-if systemctl is-active --quiet streamlit-app.service 2>/dev/null; then
-    sudo systemctl stop streamlit-app.service
-    log "已停止 streamlit-app"
-fi
+# 停止旧版 pricing-api（如果存在）
 if systemctl is-active --quiet pricing-api.service 2>/dev/null; then
     sudo systemctl stop pricing-api.service
     log "已停止 pricing-api"
 fi
-
-# 禁用旧服务（防止重启后自动启动）
-sudo systemctl disable streamlit-app.service 2>/dev/null || true
 sudo systemctl disable pricing-api.service 2>/dev/null || true
-log "旧服务已禁用"
 
 # 杀掉占用 8003 端口的孤儿 gunicorn（非 systemd 管理的历史进程）
 # 否则第 10 步 fastapi-app.service 会因 "Connection in use" 反复 restart 失败

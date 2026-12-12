@@ -24,26 +24,27 @@
 
 ## 2. 需要替换的值（一览）
 
-| 变量 / 位置 | 默认值（原作者实例） | 换法 |
+| 变量 / 位置 | 默认值 | 换法 |
 |---|---|---|
 | `PROJECT_DIR` | `/srv/your-app` | 环境变量或改脚本第 23 行 |
 | `LOG_DIR` | `/var/log/pricing` | 环境变量或改脚本 |
 | `NGINX_CONF` | `/etc/nginx/sites-enabled/example.com` | 环境变量或改脚本 |
 | `NGINX_BACKUP_DIR` | `/var/backups/pricing-nginx` | 环境变量或改脚本 |
 | `SITE_URL` | `https://www.example.com` | 环境变量（第 11 步健康检查用） |
-| `User=` / `Group=` | `ozon` | 改 `*.service` |
+| `APP_USER` | 当前用户 | 环境变量，deploy.sh 写日志目录权限用 |
+| `User=` / `Group=` | `appuser` | 改 `*.service` |
 | `postgresql@12-main.service` | PG 12 主实例 | 改 `*.service` 里的 `After=`/`Requires=` |
 | 证书路径 | 原作者证书 | 改 `nginx-pricing.conf` 的 `ssl_certificate*` |
 
 **一行替换**（在服务器上，进入项目目录后）：
 
 ```bash
-# 目录 + 用户（三个 service 文件）
-sed -i 's#/srv/your-app#/srv/your-app#g; s/^User=appuser/User=www-data/; s/^Group=appuser/Group=www-data/' \
-  deploy/fastapi-app.service deploy/trial-check.service
+# 目录（service 与 nginx 配置）
+sed -i 's#/srv/your-app#/srv/myapp#g' \
+  deploy/fastapi-app.service deploy/trial-check.service deploy/nginx-pricing.conf
 
 # nginx 域名
-sed 's/pricing\.cn/your-domain.com/g' deploy/nginx-pricing.conf \
+sed 's/example\.com/your-domain.com/g' deploy/nginx-pricing.conf \
   | sudo tee /etc/nginx/sites-available/your-app.conf
 
 # 你的 PG 实例名不同则一并改
@@ -52,7 +53,7 @@ sed -i 's/postgresql@12-main/postgresql@16-main/g' deploy/fastapi-app.service de
 
 > 也可以完全不改文件，直接用环境变量跑：
 > ```bash
-> PROJECT_DIR=/srv/your-app SITE_URL=https://your-domain.com \
+> APP_USER=appuser PROJECT_DIR=/srv/your-app SITE_URL=https://your-domain.com \
 > NGINX_CONF=/etc/nginx/sites-enabled/your-app.conf bash deploy/deploy.sh
 > ```
 > 注意：环境变量只覆盖 `deploy.sh`/`rollback.sh` 里的路径；`*.service` 是静态文件，仍需 sed。
@@ -65,9 +66,10 @@ sed -i 's/postgresql@12-main/postgresql@16-main/g' deploy/fastapi-app.service de
 # 系统依赖
 sudo apt update && sudo apt install -y python3-venv python3-pip nginx postgresql postgresql-contrib git curl
 
-# 建目录与用户（示例用 www-data；也可自建用户）
-sudo mkdir -p /srv/your-app /var/log/your-app /var/backups/pricing-nginx
-sudo chown -R www-data:www-data /srv/your-app /var/log/your-app
+# 建目录与用户（示例用 appuser）
+sudo useradd -r -s /usr/sbin/nologin appuser 2>/dev/null || true
+sudo mkdir -p /srv/your-app /var/log/pricing /var/backups/pricing-nginx
+sudo chown -R appuser:appuser /srv/your-app /var/log/pricing
 
 # 数据库
 sudo -u postgres psql -c "CREATE USER app_user WITH PASSWORD '改成强密码';"
@@ -82,6 +84,9 @@ cd /srv/your-app && python3 -m venv venv && ./venv/bin/pip install -r requiremen
 cp .env.example .env && vim .env
 # 必填：JWT_SECRET_KEY(>=32字符)、POSTGRES_*、SESSION_HMAC_SECRET、ALLOWED_ORIGINS
 # 支付相关留空即禁用微信支付：WECHAT_APP_ID / WECHAT_MCH_ID / WECHAT_API_V3_KEY / 证书路径
+
+# 全新数据库：先建表并标记 Alembic（已有库跳过）
+./venv/bin/python scripts/bootstrap_db.py
 
 # 前端产物（dist 已提交进仓库；如果你改了前端源码，务必重新构建再上传）
 cd frontend && npm ci && npm run build
@@ -111,6 +116,8 @@ bash deploy/deploy.sh                        # 11 步，任一步失败会 set -
 检查 `frontend/dist` 存在 → 建日志目录 → 停旧服务 → 装新 systemd unit → 装 nginx 配置并 `nginx -t`（失败自动回滚配置）→
 启动服务 → 健康检查（`127.0.0.1:8003/health` + `$SITE_URL/` + `$SITE_URL/api/exchange/rates`）。
 
+> 全新数据库必须先执行 `./venv/bin/python scripts/bootstrap_db.py`，否则 `alembic upgrade head` 会在 `ALTER TABLE logistics` 处失败。已有数据库跳过这一步。
+
 **最小手动等价路径**（不想用脚本时）：
 
 ```bash
@@ -132,7 +139,7 @@ sudo nginx -t && sudo systemctl reload nginx
 curl -fsS https://your-domain.com/              # 前端 index.html
 curl -fsS https://your-domain.com/api/exchange/rates
 journalctl -u fastapi-app -n 50 --no-pager      # 出错先看这里
-tail -50 /var/log/your-app/error.log
+tail -50 /var/log/pricing/error.log
 ```
 
 > 生产通过凭证 URL 访问时，裸访问 `/` 返回 **401 是正常的**。
@@ -180,5 +187,5 @@ systemctl list-timers trial-check.timer
 ## 9. 关于原实例
 
 - 原实例已停止运营；本仓库以「**代码存档 + 可复用部署脚手架**」的形式公开。
-- 根目录的 `start_production*.bat`、`install_*.bat`、`rollback_production.sh` 是 Windows 时代/早期运维脚本，**已不适用于新部署**，仅作历史参考；请以本目录的 `deploy.sh` + `rollback.sh` 为准。
+- 根目录的早期生产脚本已在本存档中移除；部署请以本目录的 `deploy.sh` + `rollback.sh` 为准。
 - 仓库是 public：`.env`、`cert/`、`wxpaycertificate/`、`xlsx/` 都在 `.gitignore` 里，**不要提交你自己的密钥/证书/供应商数据**。

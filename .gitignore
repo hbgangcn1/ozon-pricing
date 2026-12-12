@@ -91,15 +91,9 @@ BACKUP_README.md
 # Node modules
 node_modules/
 
-# Markdown 文档（保留核心文档）
+# Markdown 文档（保留 README）
 *.md
 !README.md
-!PLAN.md
-!AGENTS.md
-!AUDIT_REPORT.md
-!SHIP_READINESS.md
-!openspec/**/*.md
-!frontend/src/最终用户协议.md
 !LICENSE
 
 # 项目特定文件
@@ -209,7 +203,6 @@ inject_*.js
 qa_script*.cjs
 qa_script*.js
 qa_script*.mjs
-docs/qa/screenshot.png
 
 # Wave-N agent 进度日志（agent 后台跑 playwright/pytest 输出 + pid 重定向文件）
 wave*.txt
