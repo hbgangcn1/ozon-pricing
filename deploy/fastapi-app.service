@@ -3,7 +3,7 @@
 # 数据库 unit 里写的是 postgresql@12-main.service，你的 PG 版本/实例名不同请一并改。
 
 [Unit]
-Description=CBPrice FastAPI Application (example.com)
+Description=Pricing FastAPI Application
 After=network.target postgresql@12-main.service
 Requires=postgresql@12-main.service
 

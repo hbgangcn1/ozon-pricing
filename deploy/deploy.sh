@@ -3,7 +3,7 @@
 # 物流定价系统 生产部署脚本（11 步，可复用）
 # 在服务器上运行: bash deploy/deploy.sh
 #
-# 说明：原实例 example.com 已停止运营；本脚本连同 deploy/ 下其它文件作为**通用部署脚手架**保留。
+# 说明：原实例已停止运营；本脚本连同 deploy/ 下其它文件作为**通用部署脚手架**保留。
 #       所有路径/域名都能用环境变量覆盖，默认值只是原作者实例的值，例如：
 #         PROJECT_DIR=/srv/myapp SITE_URL=https://example.com NGINX_CONF=/etc/nginx/sites-enabled/myapp.conf \
 #           bash deploy/deploy.sh

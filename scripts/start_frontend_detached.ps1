@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$false)][string]$LogFile = "frontend.log"
 )
-Set-Location -LiteralPath "C:\Users\hbgan\OneDrive\Robert\learn\logistics"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $repoRoot
 if (Test-Path -LiteralPath $LogFile) { Remove-Item -LiteralPath $LogFile -Force }
 $proc = Start-Process -FilePath "powershell.exe" `
     -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".\scripts\_run_frontend_inner.ps1", "-LogFile", $LogFile `

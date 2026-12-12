@@ -2,65 +2,79 @@
 
 基于 FastAPI + React 的现代化跨境电商物流定价管理系统，提供产品管理、物流规则配置、智能定价计算、数据统计、订阅管理等功能。
 
-> **状态**：原运营实例 `example.com` 已停止运营，本仓库以**代码存档 + 可复用部署脚手架**的形式公开。
+> **状态**：本项目曾上线运营，现作为**代码存档 + 可复用部署脚手架**公开。
 > 代码可自由复用（见 `LICENSE`）；自建教程见 [`deploy/README.md`](deploy/README.md)。
 
 ## 快速启动
 
-### 方法一：使用批处理脚本（推荐）
+### 环境要求
 
-1. **安装依赖**：
-   ```bash
-   install_dependencies.bat
-   ```
+- Python 3.11+
+- Node.js 20+
+- PostgreSQL 14+
 
-2. **启动应用**：
-   ```bash
-   start_app.bat
-   ```
+### 1. 安装依赖
 
-### 方法二：使用 PowerShell
-
-```powershell
-.\start_app.ps1
+```bash
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+cd frontend
+npm install
+cd ..
 ```
 
-### 开发环境联合启动脚本
+### 2. 配置数据库
 
-如果需要同时启动 FastAPI 后端和 Vite 前端开发服务，可直接使用：
-
-```powershell
-.\start_dev.ps1
+```bash
+createdb logistics
+copy env.template .env
 ```
 
-或者在 CMD 中运行：
+编辑 `.env`，至少设置以下字段：
+
+```env
+DB_TYPE=postgresql
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=logistics
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=你的数据库密码
+JWT_SECRET_KEY=至少32位随机字符串
+SESSION_HMAC_SECRET=至少32位随机字符串
+ALLOWED_ORIGINS=http://localhost:3001
+```
+
+### 3. 初始化表结构
+
+全新数据库先按 ORM 模型建表，再把 Alembic 标记到最新版本：
+
+```bash
+.venv\Scripts\python.exe scripts\bootstrap_db.py
+```
+
+已有数据库只跑迁移：
+
+```bash
+.venv\Scripts\alembic.exe upgrade head
+```
+
+### 4. 启动
 
 ```bat
 start_dev.bat
 ```
 
-启动后访问地址：
-- 后端：`http://localhost:8003`
-- 前端：`http://localhost:3001`
+启动后访问：
 
-### 方法三：手动启动
+- 后端 `http://localhost:8003`
+- 前端 `http://localhost:3001`
 
-1. **激活虚拟环境**：
-   ```bash
-   .venv\Scripts\activate
-   ```
+也可以手动启动：
 
-2. **启动后端**：
-   ```bash
-   uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-3. **启动前端**（新终端）：
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+```bash
+.venv\Scripts\python.exe -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8003
+cd frontend && npm run dev
+```
 
 ## 技术栈
 
@@ -260,7 +274,7 @@ logistics/
 
 ## 部署
 
-> **现状说明**：本项目原运营实例 `example.com` 已停止运营，仓库以「代码存档 + 可复用部署脚手架」的形式公开。
+> **现状说明**：本项目曾上线运营，仓库以「代码存档 + 可复用部署脚手架」的形式公开。
 > 想自己部一套，请直接看 **[`deploy/README.md`](deploy/README.md)** —— 里面有完整的自部署步骤、需要替换的配置项、
 > 回滚流程和踩过的坑。`deploy/` 下所有路径/域名都支持环境变量覆盖，不需要改源码。
 

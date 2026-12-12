@@ -1,6 +1,6 @@
 # 自部署指南（Self-hosting）
 
-> 这套 `deploy/` 是**通用部署脚手架**：原作者的实例（example.com）已停止运营，
+> 这套 `deploy/` 是**通用部署脚手架**：原作者实例已停止运营，
 > 但这些脚本/配置仍然完整可用——你只需要把下面「需要替换的值」改成你自己的。
 >
 > 适用于：Linux 单机（Ubuntu/Debian 系，systemd + nginx + PostgreSQL），
@@ -179,6 +179,6 @@ systemctl list-timers trial-check.timer
 
 ## 9. 关于原实例
 
-- `example.com` 已停止运营；本仓库以「**代码存档 + 可复用部署脚手架**」的形式公开。
+- 原实例已停止运营；本仓库以「**代码存档 + 可复用部署脚手架**」的形式公开。
 - 根目录的 `start_production*.bat`、`install_*.bat`、`rollback_production.sh` 是 Windows 时代/早期运维脚本，**已不适用于新部署**，仅作历史参考；请以本目录的 `deploy.sh` + `rollback.sh` 为准。
 - 仓库是 public：`.env`、`cert/`、`wxpaycertificate/`、`xlsx/` 都在 `.gitignore` 里，**不要提交你自己的密钥/证书/供应商数据**。
