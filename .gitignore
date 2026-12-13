@@ -48,6 +48,7 @@ non_existent_backup.db
 # 汇率和配置文件
 *.json
 !package.json
+!frontend/package-lock.json
 !tsconfig.json
 !pyrightconfig.json
 rate_fallback.json
