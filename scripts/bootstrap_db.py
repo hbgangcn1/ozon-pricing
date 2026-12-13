@@ -5,9 +5,13 @@ should run ``alembic upgrade head`` instead.
 """
 
 import asyncio
+import sys
+from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from database import engine
 from models import Base
