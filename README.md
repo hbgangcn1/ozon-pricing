@@ -4,6 +4,22 @@
 
 > 本项目曾上线运营，现作为代码存档和可复用脚手架公开。原线上实例已停止。
 
+## 在线演示
+
+https://hbgangcn1.github.io/ozon-pricing/
+
+这是纯前端静态演示：使用浏览器内 mock 数据和演示登录，不连接 FastAPI、PostgreSQL、支付或微信接口。它用于快速查看界面与核心定价流程，不代表完整后端能力。
+
+本地构建演示：
+
+```bash
+cd frontend
+npm install
+npm run build:demo
+```
+
+构建产物在 `frontend/dist/`，包含 `index.html`、`404.html` 和 `/ozon-pricing/` 前缀的静态资源。部署细节见 [docs/deploy-pages.md](docs/deploy-pages.md)。
+
 ## 功能
 
 - 产品与物流方案管理
@@ -238,7 +254,9 @@ E2E 需要后端运行在 8003 端口，并准备测试账号。
 
 ## 部署
 
-见 [deploy/README.md](deploy/README.md)。全新数据库先执行 `scripts/bootstrap_db.py`，再运行 `deploy/deploy.sh`。`deploy.sh` 默认执行 `alembic upgrade head`，假定数据库已有基础 schema。
+后端和 nginx：见 [deploy/README.md](deploy/README.md)。全新数据库先执行 `scripts/bootstrap_db.py`，再运行 `deploy/deploy.sh`。`deploy.sh` 默认执行 `alembic upgrade head`，假定数据库已有基础 schema。
+
+静态演示：见 [docs/deploy-pages.md](docs/deploy-pages.md)。
 
 ## 常见问题
 
