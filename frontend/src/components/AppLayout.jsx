@@ -6,6 +6,8 @@ import TrialBanner from './TrialBanner';
 import TrialExpiredModal from './TrialExpiredModal';
 import { SecurityQuestionRequiredDialog } from './SecurityQuestionRequiredDialog';
 import { useAuthStore } from '../stores/authStore';
+import DemoNotice from '../demo/DemoNotice';
+import { DEMO_MODE } from '../demo/demoMode';
 
 const AppLayout = () => {
   const showSecurityDialog = useAuthStore((state) => state.showSecurityDialog);
@@ -42,6 +44,7 @@ const AppLayout = () => {
 
         {/* 主内容区 */}
         <main className="flex-1 m-4 md:m-6 p-4 md:p-6 overflow-y-auto bg-surface min-h-0">
+          {DEMO_MODE && <DemoNotice />}
           <TrialBanner />
           <TrialExpiredModal />
           <Outlet />
