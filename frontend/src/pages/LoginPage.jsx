@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { useAuthStore } from '../stores/authStore';
 import { safeReturnTo } from '../lib/safeReturnTo';
 import { authAPI, settingsAPI } from '../services/api';
+import { DEMO_MODE, DEMO_TOKEN, DEMO_USER } from '../demo/demoMode';
 
 const loginSchema = z.object({
   username: z.string().min(1, '请输入用户名'),
@@ -98,6 +99,12 @@ function LoginPage() {
 
   const handleSwitchAccount = () => {
     logout();
+  };
+
+  const handleDemoLogin = () => {
+    setAuth(DEMO_USER, DEMO_TOKEN);
+    toast.success('已进入演示模式');
+    navigate('/pricing');
   };
 
   if (isAuthenticated && user) {
@@ -243,6 +250,16 @@ function LoginPage() {
               '登录'
             )}
           </button>
+
+          {DEMO_MODE && (
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              className="w-full rounded-lg border border-primary/40 bg-primary/10 py-2.5 font-medium text-primary transition-all duration-200 hover:bg-primary/20"
+            >
+              进入演示模式（只读 mock 数据）
+            </button>
+          )}
 
           <div className="text-center">
             <Link
