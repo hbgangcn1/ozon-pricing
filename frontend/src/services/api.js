@@ -1,6 +1,8 @@
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useAuthStore } from '../stores/authStore'
+import { DEMO_MODE } from '../demo/demoMode'
+import { demoAdapter } from '../demo/demoAdapter'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 
@@ -12,6 +14,10 @@ const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+if (DEMO_MODE) {
+  apiClient.defaults.adapter = demoAdapter
+}
 
 function getCsrfToken() {
   const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/)
